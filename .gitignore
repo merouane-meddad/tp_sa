@@ -11,3 +11,7 @@ models/*
 
 setup_repo.sh
 logs/
+
+.idea
+
+.pytest_cache

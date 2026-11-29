@@ -1,7 +1,7 @@
 {
   "preprocessing": "lemma (stop words kept)",
   "nb_alpha": 0.3,
-  "me_C": 2.0,
+  "me_C": 1.0,
   "svm_C": 0.3,
   "delta_svm_C": 0.1,
   "delta_scheme": "ovr",

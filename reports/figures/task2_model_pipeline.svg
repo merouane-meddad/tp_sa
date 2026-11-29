@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+  <rect width="1200" height="650" fill="#f7f9fc"/>
+  <text x="48" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#19324d">Pipeline de comparaison des modèles</text>
+  <text x="48" y="90" font-family="Arial, sans-serif" font-size="16" fill="#5b6874">Même données, même protocole, mêmes métriques</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7b8d9b"/>
+    </marker>
+  </defs>
+
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="48" y="130" width="205" height="112" rx="14" fill="#eef4f8" stroke="#b8c9d8" stroke-width="2"/>
+    <text x="150" y="170" font-size="16" font-weight="700" fill="#19324d">1 · CORPUS BRUT</text>
+    <text x="150" y="198" font-size="13" fill="#4b5b69">50 306 tweets train</text>
+    <text x="150" y="221" font-size="13" fill="#4b5b69">12 284 tweets test</text>
+
+    <rect x="298" y="130" width="205" height="112" rx="14" fill="#eef4f8" stroke="#b8c9d8" stroke-width="2"/>
+    <text x="400" y="170" font-size="16" font-weight="700" fill="#19324d">2 · QUALITÉ</text>
+    <text x="400" y="198" font-size="13" fill="#4b5b69">Encodage réparé</text>
+    <text x="400" y="221" font-size="13" fill="#4b5b69">Conflits + doublons retirés</text>
+
+    <rect x="548" y="130" width="205" height="112" rx="14" fill="#eef4f8" stroke="#b8c9d8" stroke-width="2"/>
+    <text x="650" y="170" font-size="16" font-weight="700" fill="#19324d">3 · PRÉTRAITEMENT</text>
+    <text x="650" y="198" font-size="13" fill="#4b5b69">Nettoyage + lemmatisation</text>
+    <text x="650" y="221" font-size="13" fill="#4b5b69">Mots vides conservés</text>
+
+    <rect x="798" y="130" width="152" height="112" rx="14" fill="#edf6ed" stroke="#9fc59f" stroke-width="2"/>
+    <text x="874" y="170" font-size="16" font-weight="700" fill="#19324d">TRAIN</text>
+    <text x="874" y="199" font-size="17" font-weight="700" fill="#4b5b69">90 %</text>
+    <text x="874" y="222" font-size="13" fill="#4b5b69">44 479 tweets</text>
+
+    <rect x="995" y="130" width="157" height="112" rx="14" fill="#edf6ed" stroke="#9fc59f" stroke-width="2"/>
+    <text x="1073" y="170" font-size="16" font-weight="700" fill="#19324d">VALIDATION</text>
+    <text x="1073" y="199" font-size="17" font-weight="700" fill="#4b5b69">10 %</text>
+    <text x="1073" y="222" font-size="13" fill="#4b5b69">4 942 tweets</text>
+
+    <path d="M253 186 H298 M503 186 H548 M753 186 H798 M950 186 H995" fill="none" stroke="#7b8d9b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="300" width="535" height="145" rx="14" fill="#edf4fa" stroke="#377dba" stroke-width="2"/>
+    <text x="315" y="335" font-size="18" font-weight="700" fill="#19324d">MODÈLES CLASSIQUES</text>
+    <text x="315" y="365" font-size="14" fill="#4b5b69">TF-IDF · Delta TF-IDF · word2vec pondéré</text>
+    <text x="315" y="402" font-size="14" font-weight="700" fill="#19324d">NB · SVM linéaire · Régression logistique</text>
+    <text x="315" y="426" font-size="13" fill="#4b5b69">Vote majoritaire · MLP</text>
+
+    <rect x="617" y="300" width="535" height="145" rx="14" fill="#f0f7f7" stroke="#44a5a5" stroke-width="2"/>
+    <text x="884" y="335" font-size="18" font-weight="700" fill="#19324d">RÉSEAUX NEURONAUX</text>
+    <text x="884" y="365" font-size="14" fill="#4b5b69">Embeddings word2vec entraînés sur les tweets</text>
+    <text x="884" y="410" font-size="16" font-weight="700" fill="#19324d">RNN simple · LSTM · CNN + LSTM</text>
+
+    <path d="M874 242 C840 270 505 270 315 300" fill="none" stroke="#377dba" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M1073 242 C1040 270 970 270 884 300" fill="none" stroke="#44a5a5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="205" y="485" width="790" height="82" rx="14" fill="#fff7ec" stroke="#e49a4a" stroke-width="2"/>
+    <text x="600" y="520" font-size="18" font-weight="700" fill="#19324d">SÉLECTION &amp; APPRENTISSAGE</text>
+    <text x="600" y="548" font-size="14" fill="#4b5b69">Grid search + validation croisée 5 plis · arrêt précoce des réseaux</text>
+    <path d="M315 445 C315 465 400 465 475 485" fill="none" stroke="#377dba" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M884 445 C884 465 770 465 725 485" fill="none" stroke="#44a5a5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="592" width="205" height="45" rx="10" fill="#f6edf2" stroke="#c89caf" stroke-width="2"/>
+    <text x="150" y="619" font-size="13" font-weight="700" fill="#19324d">TEST FINAL · 12 284 tweets</text>
+    <rect x="298" y="592" width="270" height="45" rx="10" fill="#f6edf2" stroke="#c89caf" stroke-width="2"/>
+    <text x="433" y="619" font-size="13" font-weight="700" fill="#19324d">ÉVALUATION · macro-F1, rappel, F1-PN</text>
+    <rect x="613" y="592" width="539" height="45" rx="10" fill="#f6edf2" stroke="#c89caf" stroke-width="2"/>
+    <text x="883" y="619" font-size="13" font-weight="700" fill="#19324d">COMPARAISON · choix sur validation → score unique sur test</text>
+  </g>
+</svg>
