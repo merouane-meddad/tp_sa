@@ -6,6 +6,7 @@ import streamlit as st
 from theme import apply_theme, render_navigation, hero, section_title, show_chart, footer, COLORS, VERSIONS, pipeline_navigation
 
 from analytics import model_page, metadata_page
+from fusion import fusion_page
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLES = ROOT / 'reports' / 'tables'
@@ -56,7 +57,9 @@ def overview():
     c[0].metric('Deduplicated training tweets',metric_value(v2,'tweet_count',',.0f'))
     c[1].metric('Discovered topics',metric_value(v2,'n_topics','.0f'))
     c[2].metric('LDA V2 topic diversity',metric_value(v2,'topic_diversity','.0%'))
-    c[3].metric('Best reported test Macro-F1',f'{models.test_macro_f1.max():.2%}' if models is not None and not models.empty else '—')
+    fusion = load('task2_topic_models_comparison.csv', required=False)
+    scores = [d.test_macro_f1.max() for d in (models, fusion) if d is not None and not d.empty and 'test_macro_f1' in d]
+    c[3].metric('Best reported test Macro-F1', f'{max(scores):.2%}' if scores else '—')
     left,right=st.columns([1.2,1])
     with left:
         if classes is not None:
@@ -147,11 +150,11 @@ def pipeline():
     hero('From tweets to insights.','The NLP pipeline.','Follow the project methodology, from data preparation to evaluation.','Research methodology')
     section_title('End-to-end workflow')
     pipeline_navigation()
-    st.caption('The arrows represent the analytical workflow, not an execution scheduler. Topic modeling and metadata analysis are parallel explorations; neither is an input to the existing classifiers.')
+    st.caption('The arrows represent the analytical workflow, not an execution scheduler. Topic modeling and metadata analysis are parallel explorations; the implemented fusion branch combines lexical and topic features.')
     section_title('Experimental design')
-    st.markdown('**Topic modeling:** compare V1 and V2 on the same deduplicated corpus. **Classification:** train on the training partition, evaluate on validation and test. **Future fusion:** fit TF-IDF and LDA on training only, then combine features and evaluate against an identical baseline.')
+    st.markdown('**Topic modeling:** compare V1 and V2 on the same deduplicated corpus. **Classification:** train on the training partition, evaluate on validation and test. **Implemented fusion:** fit TF-IDF and LDA on training only, then combine features and evaluate against an identical baseline.')
 
 page=render_navigation()
-st.caption("TweetScope · Pipeline Edition / UI 4.1 · Presentation Edition")
-{'Overview':overview,'NLP Pipeline':pipeline,'Topic Explorer':topics,'NLP Experiments':experiments,'Model Performance':models,'Metadata Analysis':metadata}[page]()
+st.caption("TweetScope · Pipeline Edition / UI 5.0 · Presentation Edition")
+{'Overview':overview,'NLP Pipeline':pipeline,'Topic Explorer':topics,'NLP Experiments':experiments,'Model Performance':models,'Metadata Analysis':metadata,'Feature Fusion':lambda: fusion_page(load, FIGURES)}[page]()
 footer()

@@ -85,3 +85,8 @@
 @media (max-width: 760px) {
     .team-names .team-separator { display: none; }
 }
+
+.fusion-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:20px;background:white;border:1px solid #E2E8F0;border-radius:16px;margin:12px 0;}
+.fusion-flow b{display:block;background:#EFF6FF;color:#1E40AF;padding:12px 16px;border-radius:9px;font-size:13px;text-align:center;}
+.fusion-flow div{display:grid;gap:6px;}.fusion-flow .topic-block{background:#E6F8F5;color:#0F766E;}.fusion-flow span{color:#64748B;}
+.pipeline-node.fusion-complete{background:#EAFBF8;border:2px solid #14B8A6;width:min(100%,620px);text-align:center;}

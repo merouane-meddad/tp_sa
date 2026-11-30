@@ -7,7 +7,7 @@ import streamlit as st
 HERE = Path(__file__).resolve().parent
 COLORS = {'Negative':'#C64B48','Neutral':'#AE8DF5','Positive':'#0F9284'}
 VERSIONS = {'v1':'#AE8DF5','v2':'#4A7FF7'}
-PAGES = ['Overview','NLP Pipeline','Topic Explorer','NLP Experiments','Model Performance','Metadata Analysis']
+PAGES = ['Overview','NLP Pipeline','Topic Explorer','NLP Experiments','Model Performance','Metadata Analysis','Feature Fusion']
 
 def apply_theme():
     st.markdown(f'<style>{(HERE / "style.css").read_text(encoding="utf-8")}</style>', unsafe_allow_html=True)
@@ -50,9 +50,9 @@ def footer():
 
 def pipeline_navigation():
     """Show actual analytical branches and navigate to their reports."""
-    st.html('''<div class="pipeline-board"><div class="pipeline-node source"><small>01 / INPUT</small><strong>Raw tweets</strong><span>Train &amp; test datasets</span></div><div class="flow-arrow">↓</div><div class="pipeline-node source"><small>02 / PREPARATION</small><strong>Data cleaning &amp; deduplication</strong><span>Text normalization · corpus preparation</span></div><div class="branch-label">↓ &nbsp; PARALLEL ANALYTICAL BRANCHES &nbsp; ↓</div><div class="pipeline-branches"><div class="pipeline-node"><small>03A / UNSUPERVISED</small><strong>Topic modeling</strong><span>CountVectorizer → LDA V1 / V2 → topic sentiment</span></div><div class="pipeline-node"><small>03B / SUPERVISED</small><strong>Classification</strong><span>Train / validation / test → features → models → metrics</span></div><div class="pipeline-node"><small>03C / EXPLORATORY</small><strong>Metadata analysis</strong><span>Emojis · hashtags · linguistic markers</span></div></div><div class="branch-label">↓ &nbsp; TOPIC + CLASSIFICATION FEATURES (PLANNED) &nbsp; ↓</div><div class="pipeline-node planned"><small>04 / NEXT EXPERIMENT</small><strong>Topic-aware feature fusion</strong><span>TF-IDF + LDA → SVM → controlled evaluation</span></div></div>''')
-    cols = st.columns(3)
-    for col, label, destination in zip(cols, ['Explore topics', 'Compare models', 'Explore metadata'], ['Topic Explorer', 'Model Performance', 'Metadata Analysis']):
+    st.html('''<div class="pipeline-board"><div class="pipeline-node source"><small>01 / INPUT</small><strong>Raw tweets</strong><span>Train &amp; test datasets</span></div><div class="flow-arrow">↓</div><div class="pipeline-node source"><small>02 / PREPARATION</small><strong>Data cleaning &amp; deduplication</strong><span>Text normalization · corpus preparation</span></div><div class="branch-label">↓ &nbsp; PARALLEL ANALYTICAL BRANCHES &nbsp; ↓</div><div class="pipeline-branches"><div class="pipeline-node"><small>03A / UNSUPERVISED</small><strong>Topic modeling</strong><span>CountVectorizer → LDA V1 / V2 → topic sentiment</span></div><div class="pipeline-node"><small>03B / SUPERVISED</small><strong>Classification</strong><span>Train / validation / test → features → models → metrics</span></div><div class="pipeline-node"><small>03C / EXPLORATORY</small><strong>Metadata analysis</strong><span>Emojis · hashtags · linguistic markers</span></div></div><div class="branch-label">↓ &nbsp; TOPIC + CLASSIFICATION FEATURES (IMPLEMENTED) &nbsp; ↓</div><div class="pipeline-node fusion-complete"><small>04 / COMPLETED EXPERIMENT</small><strong>Topic-aware feature fusion</strong><span>TF-IDF / Delta TF-IDF + weighted LDA → SVM → controlled evaluation</span></div></div>''')
+    cols = st.columns(4)
+    for col, label, destination in zip(cols, ['Explore topics', 'Compare models', 'Explore metadata', 'Explore fusion'], ['Topic Explorer', 'Model Performance', 'Metadata Analysis', 'Feature Fusion']):
         col.button(label, key=f'pipeline_{destination}', use_container_width=True, on_click=_navigate, args=(destination,))
 
 
