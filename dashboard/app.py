@@ -1,5 +1,10 @@
 """Interactive sentiment analytics. Reads existing experiment artifacts only."""
+
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=True)
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -7,6 +12,7 @@ from theme import apply_theme, render_navigation, hero, section_title, show_char
 
 from analytics import model_page, metadata_page
 from fusion import fusion_page
+from analyst import analyst_page
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLES = ROOT / 'reports' / 'tables'
@@ -156,5 +162,5 @@ def pipeline():
 
 page=render_navigation()
 st.caption("TweetScope · Pipeline Edition / UI 5.0 · Presentation Edition")
-{'Overview':overview,'NLP Pipeline':pipeline,'Topic Explorer':topics,'NLP Experiments':experiments,'Model Performance':models,'Metadata Analysis':metadata,'Feature Fusion':lambda: fusion_page(load, FIGURES)}[page]()
+{'Overview':overview,'NLP Pipeline':pipeline,'Topic Explorer':topics,'NLP Experiments':experiments,'Model Performance':models,'Metadata Analysis':metadata,'Feature Fusion':lambda: fusion_page(load, FIGURES), 'AI Analyst':lambda: analyst_page(load)}[page]()
 footer()

@@ -7,7 +7,7 @@ import streamlit as st
 HERE = Path(__file__).resolve().parent
 COLORS = {'Negative':'#C64B48','Neutral':'#AE8DF5','Positive':'#0F9284'}
 VERSIONS = {'v1':'#AE8DF5','v2':'#4A7FF7'}
-PAGES = ['Overview','NLP Pipeline','Topic Explorer','NLP Experiments','Model Performance','Metadata Analysis','Feature Fusion']
+PAGES = ['Overview','NLP Pipeline','Topic Explorer','NLP Experiments','Model Performance','Metadata Analysis','Feature Fusion','AI Analyst']
 
 def apply_theme():
     st.markdown(f'<style>{(HERE / "style.css").read_text(encoding="utf-8")}</style>', unsafe_allow_html=True)
