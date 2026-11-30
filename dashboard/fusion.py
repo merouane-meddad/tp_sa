@@ -56,7 +56,7 @@ def fusion_page(load, figures):
     c[2].metric('Delta fusion test gain' if pair[0]=='SVM (Delta TF-IDF)' else 'Fusion test gain', f'{gain:+.4f} pp')
     c[3].metric('Selected topic weight', f'{fused.topic_weight:g}')
     st.info('Model selection is based on validation only. The best observed test score is descriptive; a small gain does not establish statistical significance or robustness.')
-    tabs = st.tabs(['Performance', 'Weight search', 'Errors by topic', 'Prediction changes', 'Computational cost', 'Protocol & reproducibility'])
+    tabs = st.tabs(['Performance', 'Weight search', 'Errors by topic', 'Prediction changes', 'Computational cost', 'Protocol & reproducibility', 'Statistical evaluation'])
     with tabs[0]:
         section_title('Model leaderboard')
         metric = st.radio('Ranking metric', ['test_macro_f1','val_macro_f1','test_accuracy'], format_func=lambda x: {'test_macro_f1':'Test Macro-F1','val_macro_f1':'Validation Macro-F1','test_accuracy':'Test accuracy'}[x], horizontal=True, key='fusion_metric')
@@ -138,5 +138,42 @@ def fusion_page(load, figures):
         section_title('Controlled evaluation protocol')
         st.markdown('**Train → validation → test.** Fit all vectorizers, LDA and SVM on training only. Select α on validation; keep the test for final evaluation. Topic features are the full ten-dimensional LDA distribution; empty topic representations are zero vectors.')
         st.markdown('**Reproducibility record.** Two full runs reported by the group reproduced the seven selected model scores and all 22 validation candidate scores to four decimal places, using 10 topics, 20 iterations and one LDA worker. The second terminal log showed no warnings. This is a documented run comparison, not a live automated reproducibility test.')
-        st.markdown('**Limits.** Same-split repetition does not establish generalization. Paired bootstrap confidence intervals and McNemar testing remain separate analyses; no significance result is claimed here.')
+        st.markdown('**Limits.** Same-split repetition does not establish generalization. The Statistical evaluation tab reads the paired bootstrap and McNemar reports. The test set has already been observed.')
+    with tabs[6]:
+        section_title('Statistical evidence — beyond the leaderboard')
+        stats = load('task2_fusion_statistical_analysis.csv', required=False)
+        cols = ['fusion','gain_macro_f1_pp','ci_low_pp','ci_high_pp','mcnemar_p','corrected','new_errors','net_correct','fit_ratio']
+        if require(stats, cols, 'Paired statistical results'):
+            d = stats.copy()
+            d['Model'] = d.fusion.map(short)
+            row = d.iloc[-1]
+            c = st.columns(4)
+            c[0].metric('Delta fusion gain', f"{row.gain_macro_f1_pp:+.4f} pp")
+            c[1].metric('McNemar p-value', f"{row.mcnemar_p:.4f}")
+            c[2].metric('Net correct', f"{row.net_correct:+g}")
+            c[3].metric('Fit cost ratio', f"{row.fit_ratio:.2f}×")
+            if ((d.ci_low_pp <= 0) & (d.ci_high_pp >= 0)).all() and (d.mcnemar_p >= .05).all():
+                st.info('No statistically demonstrated improvement: all 95% confidence intervals include zero and all McNemar p-values are at least 0.05.')
+            fig = go.Figure(go.Scatter(x=d.gain_macro_f1_pp,y=d.Model,mode='markers',marker=dict(color='#14B8A6',size=12),error_x=dict(type='data',symmetric=False,array=d.ci_high_pp-d.gain_macro_f1_pp,arrayminus=d.gain_macro_f1_pp-d.ci_low_pp,color='#AE8DF5',thickness=3)))
+            fig.add_vline(x=0,line_dash='dash',line_color='#64748B')
+            fig.update_layout(title='Paired bootstrap — 95% confidence intervals',xaxis_title='Test Macro-F1 gain (percentage points)',height=300)
+            show_chart(fig,'fusion_stat_ci')
+            st.dataframe(d[['Model']+cols[1:]],hide_index=True,use_container_width=True)
+            st.caption('Percentile paired bootstrap; intervals reflect test-sample uncertainty, not variation across training runs. Exact McNemar tests correctness, not Macro-F1.')
+            section_title('Corrected versus introduced errors')
+            fig=px.bar(d,x='Model',y=['corrected','new_errors'],barmode='group',color_discrete_sequence=['#14B8A6','#DC6262'],labels={'value':'Tweets','variable':'Outcome'})
+            show_chart(fig,'fusion_stat_changes')
+            changes=load('task2_fusion_topic_changes.csv',required=False)
+            if require(changes,['fusion','topic_id','net_correct','tweet_count','corrected','new_errors'],'Paired topic changes'):
+                choice=st.selectbox('Statistical comparison',d.fusion.tolist(),format_func=short,key='stat_topic_pair')
+                q=changes[changes.fusion.eq(choice)].copy()
+                q['Topic']=q.topic_id.map(lambda x:'Unassigned' if x==-1 else f'Topic {x}')
+                q['Direction']=q.net_correct.map(lambda x:'Improved' if x>0 else ('Degraded' if x<0 else 'Unchanged'))
+                fig=px.bar(q,x='Topic',y='net_correct',color='Direction',color_discrete_map={'Improved':'#14B8A6','Degraded':'#DC6262','Unchanged':'#94A3B8'},hover_data=['tweet_count','corrected','new_errors'],title='Net correct predictions by shared LDA V2 topic')
+                show_chart(fig,'fusion_stat_topics')
+                st.dataframe(q[['Topic','tweet_count','corrected','new_errors','net_correct']+(['keywords'] if 'keywords' in q else [])],hide_index=True,use_container_width=True)
+            st.caption('Topic results are exploratory. Fit ratios exclude full search and inference. Keep validation-based model selection; do not tune on test.')
+            st.download_button('Download statistical results',stats.to_csv(index=False),'task2_fusion_statistical_analysis.csv','text/csv',key='fusion_stats_download')
+        else:
+            st.code('python scripts/analyze_topic_models.py',language='bash')
     st.download_button('Download model comparison CSV',results.drop(columns='name').to_csv(index=False),'task2_topic_models_comparison.csv','text/csv',key='fusion_download')
