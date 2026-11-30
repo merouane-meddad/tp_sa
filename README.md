@@ -1,4 +1,30 @@
-# Tweet Sentiment Analysis
+<div align="center">
+
+# TweetScope.
+
+### Agentic & Explainable Sentiment Intelligence
+
+**Predict. Explain. Investigate. Compare.**
+
+From raw tweets to contextual, explainable and evidence-driven sentiment insights.
+
+![Python](https://img.shields.io/badge/Python-3.12-2563EB?logo=python&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Machine%20Learning-scikit--learn-2563EB)
+![PyTorch](https://img.shields.io/badge/Deep%20Learning-PyTorch-AE8DF5?logo=pytorch&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-14B8A6?logo=streamlit&logoColor=white)
+![Groq](https://img.shields.io/badge/Agentic%20AI-Groq-AE8DF5)
+
+**Université de Lorraine · NLP / Sentiment Analysis · TweetScope Analytics 7.1**
+
+[Overview](#project-overview) · [Results](#results) · [AI Analyst](#ai-analyst) · [Quick start](#quick-start) · [Team](#project-team)
+
+</div>
+
+---
+
+## Project overview
+
+**Our objective:** build a reproducible sentiment analysis pipeline that not only predicts sentiment, but also reveals thematic context, explains model decisions and makes experimental evidence accessible through an interactive analytical assistant.
 
 Sentiment analysis of tweets (negative / neutral / positive) with descriptive statistics, the
 machine learning models of the course (Ch3 *Analyse des sentiments*, Ch4 *Perceptron multicouches*
@@ -38,6 +64,37 @@ contradictory labels and repeated tweets before modelling.
 3. **Metadata analysis**: URLs, emoticons and emoji, punctuation, emphasis, irony cues, censored
    insults; chi-square / Kruskal-Wallis tests; contribution to the classifier (ablation).
 
+### Extensions
+
+- **Topic modeling:** LDA V1 and V2 compare general and Twitter-specific stop-word filtering; annotated sentiments are analyzed by dominant topic.
+- **Topic-aware classification:** lexical features are concatenated with ten weighted LDA features and evaluated with linear SVM.
+- **Paired statistical evaluation:** bootstrap confidence intervals, exact McNemar tests, prediction changes and fit costs.
+- **TweetScope Analytics:** interactive Streamlit reporting for the original tasks and the extensions.
+- **Explainable AI:** exact linear SVM feature contributions for the winning class relative to the runner-up.
+- **Agentic AI:** optional Groq-powered function calling, with local offline routing and inspectable tool evidence.
+
+## Analytical architecture
+
+```mermaid
+flowchart TD
+    A[Raw English tweets] --> B[Cleaning and preprocessing]
+    B --> C[Descriptive and metadata analysis]
+    B --> D[Lexical features and ML / DL]
+    B --> E[LDA topic modeling]
+    D --> F[Weighted feature fusion]
+    E --> F
+    F --> G[Evaluation and paired statistics]
+    C --> H[Reports and dashboard]
+    G --> H
+    D --> I[Local inference and XAI]
+    E --> I
+    H --> J[AI Analyst]
+    I --> J
+    J --> K[Optional Groq tool calling]
+```
+
+The LLM orchestrates analytical tools; it does not replace the trained classifiers or their numerical outputs.
+
 ## Project structure
 
 ```
@@ -55,18 +112,30 @@ tweet-sentiment/
 │   ├── models.py            # Task 2: NB, SVM, ME, vote, MLP
 │   ├── advanced_models.py   # Task 2: RNN, LSTM, CNN+LSTM (PyTorch)
 │   ├── evaluation.py        # metrics, confusion matrices, error analysis
-│   └── metadata.py          # Task 3
+│   ├── metadata.py          # Task 3
+│   ├── topic_modeling.py
+│   ├── topic_features.py
+│   ├── statistical_analysis.py
+│   ├── ai_analyst.py        # local inference and explainability
+│   └── groq_agent.py        # optional LLM tool orchestration
 ├── scripts/
 │   ├── run_preprocessing.py
 │   ├── run_task1_descriptive.py
 │   ├── run_task2_models.py
 │   ├── run_task2_neural.py
-│   └── run_task3_metadata.py
+│   ├── run_task3_metadata.py
+│   ├── run_task1_topics.py
+│   ├── run_task2_topic_models.py
+│   └── analyze_topic_models.py
 ├── notebooks/
 │   ├── descriptive_analysis.ipynb   # Task 1
 │   ├── models_analysis.ipynb        # Task 2
 │   ├── metadata_analysis.ipynb      # Task 3
+│   ├── topic_analysis.ipynb
+│   ├── feature_fusion_analysis.ipynb
 │   └── build_*_notebook.py          # regenerate the notebooks
+├── dashboard/               # Streamlit application
+├── .streamlit/              # UI configuration
 ├── tests/                   # pytest
 ├── models/                  # saved models (.joblib, .pt)
 └── reports/
@@ -75,22 +144,23 @@ tweet-sentiment/
     └── tables/              # task1_*, task2_*, task3_* CSV outputs
 ```
 
-## Installation
+## Quick start
 
-Requires Python 3.9 or later.
+### Installation
+
+Python 3.12 is recommended (the topic-aware experiments were run with Python 3.12.2). Other Python versions depend on library compatibility.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-pip install -e .
+python -m pip install -r requirements.txt
+python -m pip install -e .
 python -m nltk.downloader stopwords wordnet omw-1.4
 ```
 
-PyTorch is only needed for `run_task2_neural.py`. The RNNs use PyTorch rather than Keras because
-TensorFlow has no stable release for Python 3.14 yet.
+PyTorch is required for the neural-model workflow. Install the dependencies before running the notebooks.
 
-## Usage
+### Usage
 
 ```bash
 python scripts/run_task1_descriptive.py   # ~20 s
@@ -103,12 +173,34 @@ pytest
 The notebooks of Tasks 2 and 3 reuse the tables and models saved by the scripts, so run the
 scripts first (or set `RETRAIN = True` / `RECOMPUTE_ABLATION = True` in their first cell).
 
+### Reproduce the extensions
+
+From the repository root, with the environment activated:
+
+```bash
+python scripts/run_task1_topics.py --version all --n-topics 10 --n-jobs 1
+python scripts/run_task2_topic_models.py --n-topics 10 --n-jobs 1 --max-iter 20
+python scripts/analyze_topic_models.py
+python -m pytest -v
+```
+
+The training command creates local model artifacts. To refresh topic-level reports using existing models, run `python scripts/run_task2_topic_models.py --refresh-reports`. Statistical analysis only needs the saved CSV reports. Generated models and processed data are not tracked; regenerate them when required.
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py --server.port 8505
+python -m nbconvert --to notebook --execute --inplace notebooks/topic_analysis.ipynb
+python -m nbconvert --to notebook --execute --inplace notebooks/feature_fusion_analysis.ipynb
+```
+
+See [dashboard instructions](dashboard/README.md) for missing artifacts and report requirements.
+
 ## Evaluation protocol
 
 - The deduplicated training file is split into 90 % train / 10 % validation (stratified, seed 42).
 - Preprocessing and hyper-parameters are chosen by 5-fold cross-validation on the train part;
   the RNNs use early stopping on the validation part.
-- The test file is used once for the final comparison. Its class balance differs from the training
+- The held-out test file is used for final evaluation, not hyperparameter selection. Its class balance differs from the training
   file (32 % negative vs 16 %), so we report **macro-F1**, **macro-recall** (official SemEval-2017
   metric) and **F1-PN** (mean F1 of positive and negative), and use balanced class weights.
 
@@ -142,3 +234,109 @@ point of validation macro-F1, almost entirely through punctuation.
   (`task3_validation_samples.csv`): explicit irony markers are rare and often literal.
 - word2vec is trained on the 44,000 training tweets only. Embeddings pre-trained on large tweet
   corpora would likely improve the neural models.
+
+## Topic-aware results
+
+LDA topic diversity increased from 73% to 84% (descriptive corpus: 49,421 tweets). The classification experiment uses 44,478 training, 4,943 validation and 12,284 test tweets. All feature learners are fitted on training only. Six positive topic weights are compared on validation; all three fusion variants select 0.1. Delta TF-IDF alone remains the validation winner (65.79% macro-F1). Its LDA V2 fusion reaches 61.82% test macro-F1 versus 61.72% for the baseline. All three paired 95% bootstrap intervals include zero and McNemar p-values exceed 0.05. The gain is not statistically established. The Delta fusion recorded approximately 18.76 times the baseline fit cost; this is not inference latency or total pipeline time. Two full local runs reproduced the displayed scores, not evidence of robustness to new splits.
+
+Keep Delta TF-IDF for classification and LDA for descriptive analysis under this protocol. See [detailed results](reports/RESULTS.md).
+
+
+## AI Analyst
+
+TweetScope combines classical NLP and an optional LLM interface without retraining models during interaction.
+
+| Tool | Purpose |
+|---|---|
+| `predict` | Local SVM sentiment prediction |
+| `explain` | Feature contributions to the winning-versus-runner-up decision margin |
+| `topics` | LDA topic distribution and representative terms |
+| `compare` | Baseline versus topic-fusion prediction |
+| `evidence` | Absolute model scores, bootstrap intervals, McNemar tests and fit costs |
+
+For a linear SVM, a feature's contribution to the difference between two decision scores is `x_j * (w_pred,j - w_rival,j)`. The intercept difference completes the reconstruction. These contributions are not causal explanations, and decision scores are not calibrated probabilities.
+
+### Run the dashboard
+
+```powershell
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py --server.port 8505
+```
+
+Open <http://localhost:8505>. Pages: Overview, NLP Pipeline, Topic Explorer, NLP Experiments, Model Performance, Metadata Analysis, Feature Fusion and AI Analyst.
+
+Local inference requires the trusted model bundles generated by the topic-aware training script. Reports alone are sufficient for statistical queries. No API key is required for offline mode.
+
+### Enable Groq (optional)
+
+Create a private `.env` file at the repository root:
+
+```dotenv
+GROQ_API_KEY=your_own_key
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Get a key from <https://console.groq.com/keys>. Model access and quotas depend on your account. Install `python-dotenv` if not already present in dashboard requirements. With the latest Groq audit patch, the dashboard loads `.env` and uses bounded, sequential tool calls. Keep `.env` ignored by Git and never commit credentials.
+
+Choose **AI Analyst → Groq AI agent**, enter a question and optionally an English tweet, and consent to sending the input and selected tool outputs to Groq. Do not send private data. Offline mode remains available.
+
+Example questions:
+
+- Predict the sentiment and explain the most influential features.
+- Identify the dominant topic and compare baseline and fusion predictions.
+- Is feature fusion statistically significant? Recommend a model using validation scores and training costs.
+
+**Validation status:** real Groq statistical retrieval has been demonstrated using both the comparison and paired-statistics CSVs. The assistant correctly selected Delta TF-IDF on validation, but one generated explanation incorrectly ranked its test score. The audit patch computes rankings explicitly; real multi-tool execution after that patch still requires confirmation. Raw tool evidence remains visible for human verification. LLM synthesis can be inaccurate even when retrieved data are correct.
+
+## Feature fusion at a glance
+
+| SVM representation | Validation macro-F1 | Test macro-F1 | Test accuracy |
+|---|---:|---:|---:|
+| TF-IDF | 65.65% | 60.55% | 61.56% |
+| **Delta TF-IDF** | **65.79%** | 61.72% | 62.63% |
+| LDA V1 only | 39.89% | 41.69% | 44.14% |
+| LDA V2 only | 37.49% | 39.60% | 43.87% |
+| TF-IDF + LDA V1 | 65.59% | 60.64% | 61.57% |
+| TF-IDF + LDA V2 | 65.45% | 60.68% | 61.67% |
+| Delta TF-IDF + LDA V2 | 65.76% | **61.82%** | **62.72%** |
+
+| Fusion vs matching baseline | Gain (pp) | Paired 95% CI (pp) | McNemar p | Fit-time ratio |
+|---|---:|---:|---:|---:|
+| TF-IDF + LDA V1 | +0.0818 | [-0.1624, +0.3256] | 1.0000 | 15.02× |
+| TF-IDF + LDA V2 | +0.1297 | [-0.0702, +0.3308] | 0.3288 | 30.33× |
+| Delta TF-IDF + LDA V2 | +0.0956 | [-0.0745, +0.2651] | 0.3634 | 18.76× |
+
+All intervals include zero. McNemar tests paired correctness, not macro-F1. Neither result establishes equivalence. The recommended classifier is Delta TF-IDF with linear SVM, selected on validation; LDA remains useful for descriptive context.
+
+## Testing and reproducibility
+
+```powershell
+python -m pytest -v
+python -m pip check
+python -m pytest tests/test_ai_analyst.py tests/test_groq_agent.py -v
+```
+
+Groq unit tests use simulated API responses; passing them does not establish live API reliability. Saved model artifacts and processed data may need to be regenerated on a fresh clone. Never load untrusted joblib files.
+
+## Future work
+
+- Evaluate the classifier on an independent corpus and quantify sensitivity to data shifts.
+- Investigate robustness to negation, sarcasm, spelling variation and ambiguous tweets.
+- Evaluate live agent tool-selection accuracy, numerical fidelity and latency on a predefined question set.
+- Explore calibrated confidence and human review for uncertain predictions.
+
+## Project team
+
+Université de Lorraine — collaborative NLP project.
+
+**Kerrian Gresnel · Chaima Kacem · Merouane Meddad · Hugo Morlet · Rayan Slimani**
+
+---
+
+<div align="center">
+
+**TweetScope. — Beyond sentiment prediction.**
+
+*Context matters. Evidence matters. Explainability matters.*
+
+</div>
