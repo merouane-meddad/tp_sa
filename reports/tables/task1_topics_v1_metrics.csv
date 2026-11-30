@@ -1,0 +1,2 @@
+version,tweet_count,n_topics,assigned,unassigned,coverage,topic_diversity,mean_topic_score,min_topic_size,max_topic_size
+v1,49421,10,49419,2,0.9999595313733028,0.73,0.6377019133946837,3695,6809
