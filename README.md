@@ -38,6 +38,13 @@ contradictory labels and repeated tweets before modelling.
 3. **Metadata analysis**: URLs, emoticons and emoji, punctuation, emphasis, irony cues, censored
    insults; chi-square / Kruskal-Wallis tests; contribution to the classifier (ablation).
 
+### Extensions
+
+- **Topic modeling:** LDA V1 and V2 compare general and Twitter-specific stop-word filtering; annotated sentiments are analyzed by dominant topic.
+- **Topic-aware classification:** lexical features are concatenated with ten weighted LDA features and evaluated with linear SVM.
+- **Paired statistical evaluation:** bootstrap confidence intervals, exact McNemar tests, prediction changes and fit costs.
+- **TweetScope Analytics:** interactive Streamlit reporting for the original tasks and the extensions.
+
 ## Project structure
 
 ```
@@ -55,18 +62,28 @@ tweet-sentiment/
 │   ├── models.py            # Task 2: NB, SVM, ME, vote, MLP
 │   ├── advanced_models.py   # Task 2: RNN, LSTM, CNN+LSTM (PyTorch)
 │   ├── evaluation.py        # metrics, confusion matrices, error analysis
-│   └── metadata.py          # Task 3
+│   ├── metadata.py          # Task 3
+│   ├── topic_modeling.py
+│   ├── topic_features.py
+│   └── statistical_analysis.py
 ├── scripts/
 │   ├── run_preprocessing.py
 │   ├── run_task1_descriptive.py
 │   ├── run_task2_models.py
 │   ├── run_task2_neural.py
-│   └── run_task3_metadata.py
+│   ├── run_task3_metadata.py
+│   ├── run_task1_topics.py
+│   ├── run_task2_topic_models.py
+│   └── analyze_topic_models.py
 ├── notebooks/
 │   ├── descriptive_analysis.ipynb   # Task 1
 │   ├── models_analysis.ipynb        # Task 2
 │   ├── metadata_analysis.ipynb      # Task 3
+│   ├── topic_analysis.ipynb
+│   ├── feature_fusion_analysis.ipynb
 │   └── build_*_notebook.py          # regenerate the notebooks
+├── dashboard/               # Streamlit application
+├── .streamlit/              # UI configuration
 ├── tests/                   # pytest
 ├── models/                  # saved models (.joblib, .pt)
 └── reports/
@@ -77,18 +94,17 @@ tweet-sentiment/
 
 ## Installation
 
-Requires Python 3.9 or later.
+Python 3.12 is recommended (the topic-aware experiments were run with Python 3.12.2). Other Python versions depend on library compatibility.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-pip install -e .
+python -m pip install -r requirements.txt
+python -m pip install -e .
 python -m nltk.downloader stopwords wordnet omw-1.4
 ```
 
-PyTorch is only needed for `run_task2_neural.py`. The RNNs use PyTorch rather than Keras because
-TensorFlow has no stable release for Python 3.14 yet.
+PyTorch is required for the neural-model workflow. Install the dependencies before running the notebooks.
 
 ## Usage
 
@@ -102,6 +118,28 @@ pytest
 
 The notebooks of Tasks 2 and 3 reuse the tables and models saved by the scripts, so run the
 scripts first (or set `RETRAIN = True` / `RECOMPUTE_ABLATION = True` in their first cell).
+
+### Reproduce the extensions
+
+From the repository root, with the environment activated:
+
+```bash
+python scripts/run_task1_topics.py --version all --n-topics 10 --n-jobs 1
+python scripts/run_task2_topic_models.py --n-topics 10 --n-jobs 1 --max-iter 20
+python scripts/analyze_topic_models.py
+python -m pytest -v
+```
+
+The training command creates local model artifacts. To refresh topic-level reports using existing models, run `python scripts/run_task2_topic_models.py --refresh-reports`. Statistical analysis only needs the saved CSV reports. Generated models and processed data are not tracked; regenerate them when required.
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py --server.port 8505
+python -m nbconvert --to notebook --execute --inplace notebooks/topic_analysis.ipynb
+python -m nbconvert --to notebook --execute --inplace notebooks/feature_fusion_analysis.ipynb
+```
+
+See [dashboard instructions](dashboard/README.md) for missing artifacts and report requirements.
 
 ## Evaluation protocol
 
@@ -142,3 +180,9 @@ point of validation macro-F1, almost entirely through punctuation.
   (`task3_validation_samples.csv`): explicit irony markers are rare and often literal.
 - word2vec is trained on the 44,000 training tweets only. Embeddings pre-trained on large tweet
   corpora would likely improve the neural models.
+
+## Topic-aware results
+
+LDA topic diversity increased from 73% to 84% (descriptive corpus: 49,421 tweets). The classification experiment uses 44,478 training, 4,943 validation and 12,284 test tweets. All feature learners are fitted on training only. Six positive topic weights are compared on validation; all three fusion variants select 0.1. Delta TF-IDF alone remains the validation winner (65.79% macro-F1). Its LDA V2 fusion reaches 61.82% test macro-F1 versus 61.72% for the baseline. All three paired 95% bootstrap intervals include zero and McNemar p-values exceed 0.05. The gain is not statistically established. The Delta fusion recorded approximately 18.76 times the baseline fit cost; this is not inference latency or total pipeline time. Two full local runs reproduced the displayed scores, not evidence of robustness to new splits.
+
+Keep Delta TF-IDF for classification and LDA for descriptive analysis under this protocol. See [detailed results](reports/RESULTS.md).

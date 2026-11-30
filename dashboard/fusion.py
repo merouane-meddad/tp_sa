@@ -146,12 +146,16 @@ def fusion_page(load, figures):
         if require(stats, cols, 'Paired statistical results'):
             d = stats.copy()
             d['Model'] = d.fusion.map(short)
-            row = d.iloc[-1]
-            c = st.columns(4)
-            c[0].metric('Delta fusion gain', f"{row.gain_macro_f1_pp:+.4f} pp")
-            c[1].metric('McNemar p-value', f"{row.mcnemar_p:.4f}")
-            c[2].metric('Net correct', f"{row.net_correct:+g}")
-            c[3].metric('Fit cost ratio', f"{row.fit_ratio:.2f}×")
+            delta = d.loc[d['fusion'].eq('SVM (Delta TF-IDF + LDA V2)')]
+            if len(delta) == 1:
+                row = delta.iloc[0]
+                c = st.columns(4)
+                c[0].metric('Delta fusion gain', f"{row.gain_macro_f1_pp:+.4f} pp")
+                c[1].metric('McNemar p-value', f"{row.mcnemar_p:.4f}")
+                c[2].metric('Net correct', f"{row.net_correct:+g}")
+                c[3].metric('Fit cost ratio', f"{row.fit_ratio:.2f}×")
+            else:
+                st.warning('Delta fusion summary unavailable: expected exactly one matching report row.')
             if ((d.ci_low_pp <= 0) & (d.ci_high_pp >= 0)).all() and (d.mcnemar_p >= .05).all():
                 st.info('No statistically demonstrated improvement: all 95% confidence intervals include zero and all McNemar p-values are at least 0.05.')
             fig = go.Figure(go.Scatter(x=d.gain_macro_f1_pp,y=d.Model,mode='markers',marker=dict(color='#14B8A6',size=12),error_x=dict(type='data',symmetric=False,array=d.ci_high_pp-d.gain_macro_f1_pp,arrayminus=d.gain_macro_f1_pp-d.ci_low_pp,color='#AE8DF5',thickness=3)))

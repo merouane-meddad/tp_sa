@@ -18,3 +18,16 @@ logs/
 # Legacy topic modeling experiments
 reports/topics/
 reports/topics_v2/
+
+# Local tooling and temporary artifacts
+.idea/
+.vscode/
+.pytest_cache/
+.coverage
+htmlcov/
+feature_fusion_results.zip
+TweetScope_Final_Audit.zip
+TweetScope_Final_Patch.zip
+backups/
+.env
+.streamlit/secrets.toml

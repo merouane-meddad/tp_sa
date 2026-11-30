@@ -137,3 +137,37 @@ Associations avec la polarité (train, V de Cramér : 0,1 = faible, 0,3 = moyen)
 - **Décalage train/test** : URLs dans 53 % des tweets de test contre 28 % en train, emoji absents du
   train, hashtags deux fois plus fréquents en test. Les métadonnées apprises sur le train se
   transfèrent mal.
+
+## Extension — Analyse thématique et classification enrichie
+
+Sur 49 421 tweets dédupliqués, LDA V1/V2 (10 sujets) obtiennent respectivement 73 % et 84 % de diversité des termes représentatifs, avec une couverture de 99,996 % et 99,974 %. La diversité ne mesure pas la cohérence sémantique ni l'exactitude des sujets. Les polarités annotées sont croisées avec les topics dominants.
+
+Pour la classification, les vectoriseurs et LDA sont réappris uniquement sur les 44 478 tweets du train ; 4 943 tweets servent à sélectionner les poids et 12 284 au test. Les sujets descriptifs et ceux de classification ne sont pas directement comparables. La fusion concatène les features lexicales et les dix poids LDA multipliés par α ; les représentations thématiques vides sont nulles.
+
+| Modèle | α | Macro-F1 val. (%) | Macro-F1 test (%) | Accuracy test (%) |
+|---|---:|---:|---:|---:|
+| SVM (TF-IDF) | 0 | 65.65 | 60.55 | 61.56 |
+| SVM (Delta TF-IDF) | 0 | 65.79 | 61.72 | 62.63 |
+| SVM (LDA V1 only) | 1 | 39.89 | 41.69 | 44.14 |
+| SVM (LDA V2 only) | 1 | 37.49 | 39.60 | 43.87 |
+| SVM (TF-IDF + LDA V1) | 0.1 | 65.59 | 60.64 | 61.57 |
+| SVM (TF-IDF + LDA V2) | 0.1 | 65.45 | 60.68 | 61.67 |
+| SVM (Delta TF-IDF + LDA V2) | 0.1 | 65.76 | 61.82 | 62.72 |
+
+Les trois fusions choisissent α = 0,1 parmi 0,1, 0,25, 0,5, 1, 2 et 5. Delta TF-IDF seul est le meilleur sur validation. Deux exécutions complètes ont reproduit les scores affichés des sept modèles et des 22 candidats ; la seconde ne présente aucun avertissement dans le terminal communiqué.
+
+### Évaluation statistique appariée
+
+Bootstrap percentile apparié (20 000 rééchantillonnages, IC 95 %) et test exact de McNemar sur les mêmes tweets de test. Gains en points de pourcentage de Macro-F1 ; McNemar mesure la justesse, non le Macro-F1.
+
+| Fusion | Gain | IC 95 % | Erreurs corrigées / introduites | p McNemar | Ratio temps fit |
+|---|---:|---|---:|---:|---:|
+| SVM (TF-IDF + LDA V1) | +0.0818 | [-0.1624 ; +0.3256] | 118 / 117 | 1.0000 | 15.02× |
+| SVM (TF-IDF + LDA V2) | +0.1297 | [-0.0702 ; +0.3308] | 82 / 69 | 0.3288 | 30.33× |
+| SVM (Delta TF-IDF + LDA V2) | +0.0956 | [-0.0745 ; +0.2651] | 66 / 55 | 0.3634 | 18.76× |
+
+Tous les IC incluent zéro et toutes les p-values dépassent 0,05. Aucun gain significatif n'est démontré ; cela ne prouve pas l'équivalence des modèles. La fusion Delta corrige 66 erreurs et en introduit 55 (gain net de 11). Le coût mesuré concerne le fit et les features d'entraînement selon le script, pas la recherche complète ni l'inférence. Les analyses par sujet restent exploratoires et les petits groupes sont signalés. Les IC supposent des observations indépendantes et ne reflètent pas la variabilité de nouveaux entraînements. Le test déjà observé ne doit pas servir à optimiser les paramètres.
+
+**Conclusion :** conserver Delta TF-IDF pour la classification et LDA pour l'analyse thématique dans les conditions étudiées.
+
+Rapports : `task1_topics_comparison.csv`, `task2_topic_models_comparison.csv`, `task2_topic_weight_search.csv`, `task2_errors_by_topic.csv`, `task2_fusion_statistical_analysis.csv`, `task2_fusion_topic_changes.csv` dans `reports/tables/`. Notebook : `notebooks/feature_fusion_analysis.ipynb`. Dashboard : `Feature Fusion > Statistical evaluation`.

@@ -12,3 +12,6 @@ torch
 joblib
 pytest
 nbformat
+nbconvert
+ipykernel
+jinja2
