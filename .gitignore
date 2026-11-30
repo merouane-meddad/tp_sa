@@ -11,3 +11,10 @@ models/*
 
 setup_repo.sh
 logs/
+
+# Python packaging artifacts
+*.egg-info/
+
+# Legacy topic modeling experiments
+reports/topics/
+reports/topics_v2/
