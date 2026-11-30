@@ -31,3 +31,6 @@ TweetScope_Final_Patch.zip
 backups/
 .env
 .streamlit/secrets.toml
+.idea
+
+.pytest_cache
