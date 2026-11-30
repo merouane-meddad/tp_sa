@@ -35,7 +35,17 @@ def show_chart(fig, key):
     st.plotly_chart(fig, theme=None, use_container_width=True, key=key, config={'displaylogo':False,'responsive':True})
 
 def footer():
-    st.html('''<div class="footer"><div><strong>TweetScope.</strong><p>Sentiment Analysis · Natural Language Processing<br>Université de Lorraine · Academic project</p></div><div class="footer-team"><b>PROJECT TEAM / RÉALISÉ PAR</b><div class="team-names"><span>Kerrian Gresnel</span><span>Chaima Kacem</span><span>Merouane Meddad</span><span>Hugo Morlet</span><span>Rayan Slimani</span></div></div></div>''')
+    names = ["Kerrian Gresnel", "Chaima Kacem", "Merouane Meddad", "Hugo Morlet", "Rayan Slimani"]
+    team = '<span class="team-separator" aria-hidden="true">·</span>'.join(
+        f'<span class="team-member">{escape(name)}</span>' for name in names
+    )
+    st.html(
+        '<footer class="footer"><strong>TweetScope.</strong>'
+        '<p>Sentiment Analysis · Natural Language Processing<br>'
+        'Université de Lorraine · Academic project</p>'
+        '<div class="footer-team"><b>PROJECT TEAM / RÉALISÉ PAR</b>'
+        f'<div class="team-names">{team}</div></div></footer>'
+    )
 
 
 def pipeline_navigation():

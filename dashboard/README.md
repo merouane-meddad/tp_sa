@@ -1,4 +1,4 @@
-# TweetScope — Presentation Edition (UI 4.0)
+# TweetScope — Presentation Edition (UI 4.1)
 
 Extract into the tp_sa repository root, replacing dashboard files and .streamlit/config.toml. Existing data, reports, models and NLP code are not included or modified.
 
@@ -9,4 +9,4 @@ python -m pip install -r dashboard/requirements.txt
 python -m streamlit run dashboard/app.py --server.port 8505
 ```
 
-The palette is sampled from the provided presentation screenshots: #F8FAFC, #373636, #2563EB, #60A5FA, #14B8A6, #AE8DF5 and #4A7FF7. Negative sentiment retains a distinct red for clarity. Project team credits appear in the footer. The pipeline is explanatory; feature fusion is planned, not trained. Optional official logo: dashboard/assets/logo_ul.png.
+The palette is sampled from the provided presentation screenshots: #F8FAFC, #373636, #2563EB, #60A5FA, #14B8A6, #AE8DF5 and #4A7FF7. Negative sentiment retains a distinct red for clarity. Project team credits appear on one centered line on desktop and wrap on narrow screens. The pipeline is explanatory; feature fusion is planned, not trained. Optional official logo: dashboard/assets/logo_ul.png.

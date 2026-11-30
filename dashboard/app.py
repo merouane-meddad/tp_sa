@@ -152,6 +152,6 @@ def pipeline():
     st.markdown('**Topic modeling:** compare V1 and V2 on the same deduplicated corpus. **Classification:** train on the training partition, evaluate on validation and test. **Future fusion:** fit TF-IDF and LDA on training only, then combine features and evaluate against an identical baseline.')
 
 page=render_navigation()
-st.caption("TweetScope · Pipeline Edition / UI 4.0 · Presentation Edition")
+st.caption("TweetScope · Pipeline Edition / UI 4.1 · Presentation Edition")
 {'Overview':overview,'NLP Pipeline':pipeline,'Topic Explorer':topics,'NLP Experiments':experiments,'Model Performance':models,'Metadata Analysis':metadata}[page]()
 footer()
