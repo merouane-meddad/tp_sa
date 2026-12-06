@@ -1,22 +1,25 @@
 <div align="center">
 
-# TweetScope.
+# Agentic NLP Intelligence
 
-### Agentic & Explainable Sentiment Intelligence
+### From Predictive Machine Learning to Agentic AI
 
-**Predict. Explain. Investigate. Compare.**
+**Classify. Discover. Explain. Orchestrate.**
 
-From raw tweets to contextual, explainable and evidence-driven sentiment insights.
+An end-to-end NLP system for social intelligence, combining sentiment classification, thematic discovery, explainable machine learning and LLM-powered analytical tool orchestration.
 
-![Python](https://img.shields.io/badge/Python-3.12-2563EB?logo=python&logoColor=white)
-![Scikit-learn](https://img.shields.io/badge/Machine%20Learning-scikit--learn-2563EB)
-![PyTorch](https://img.shields.io/badge/Deep%20Learning-PyTorch-AE8DF5?logo=pytorch&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-14B8A6?logo=streamlit&logoColor=white)
-![Groq](https://img.shields.io/badge/Agentic%20AI-Groq-AE8DF5)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/ML-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![PyTorch](https://img.shields.io/badge/DL-PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![XAI](https://img.shields.io/badge/XAI-Explainable%20AI-8B5CF6)
+![LLM](https://img.shields.io/badge/LLM-GPT--OSS--120B-10B981)
+![Groq](https://img.shields.io/badge/Agentic%20AI-Groq-F55036)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC)
 
-**Université de Lorraine · NLP / Sentiment Analysis · TweetScope Analytics 7.1**
+**62,590 raw tweets · 10 LDA topics · 5 analytical tools · GPT-OSS-120B**
 
-[Overview](#project-overview) · [Results](#results) · [AI Analyst](#ai-analyst) · [Quick start](#quick-start) · [Team](#project-team)
+[Overview](#project-overview) · [Architecture](#analytical-architecture) · [Results](#results) · [AI Analyst](#ai-analyst) · [Quick Start](#quick-start) · [Credits](#project-team)
 
 </div>
 
@@ -24,13 +27,32 @@ From raw tweets to contextual, explainable and evidence-driven sentiment insight
 
 ## Project overview
 
-**Our objective:** build a reproducible sentiment analysis pipeline that not only predicts sentiment, but also reveals thematic context, explains model decisions and makes experimental evidence accessible through an interactive analytical assistant.
+The system turns English-language social media text into structured sentiment predictions, thematic context and inspectable analytical evidence. It combines three complementary AI capabilities:
 
-Sentiment analysis of tweets (negative / neutral / positive) with descriptive statistics, the
-machine learning models of the course (Ch3 *Analyse des sentiments*, Ch4 *Perceptron multicouches*
-and RNN) and a study of tweet metadata (URLs, emoticons, punctuation, irony, censored insults).
+| Pillar | Methods | Output |
+|---|---|---|
+| **01 — Sentiment classification** | Linear SVM, Naive Bayes, Maximum Entropy, majority voting, MLP, RNN, LSTM, CNN-LSTM; TF-IDF, Delta TF-IDF, weighted Word2Vec | Negative, neutral or positive sentiment; linear SVM feature contributions |
+| **02 — Thematic intelligence** | Latent Dirichlet Allocation (LDA V1/V2), weighted lexical-topic feature fusion | Topic distributions, representative terms and sentiment by topic |
+| **03 — Agentic LLM orchestration** | GPT-OSS-120B via Groq, bounded sequential function calling, offline routing | Tool-grounded analytical responses with visible evidence in Streamlit |
 
-The main findings, in French, are in [`reports/RESULTS.md`](reports/RESULTS.md).
+The LLM orchestrates analytical tools rather than replacing trained models or their numerical outputs. The project also investigates metadata, preprocessing choices and statistical reliability.
+
+## Results at a glance
+
+| Indicator | Reported result |
+|---|---:|
+| Raw corpus (before cleaning) | 62,590 tweets |
+| Best validation macro-F1 (linear SVM + Delta TF-IDF) | 65.79% |
+| Selected classifier test macro-F1 | 61.72% |
+| CNN-LSTM test macro-recall | 62.2% |
+| LDA topic diversity | 73% → 84% |
+| Available analytical tools | 5 |
+
+**Engineering decision:** retain Delta TF-IDF with linear SVM for classification and LDA for thematic analysis. Feature fusion did not establish a statistically significant improvement and increased fit cost. The optional LLM integration has partial live validation; full multi-tool reliability is not established.
+
+See the [detailed results](reports/RESULTS.md) (in French) and [evaluation protocol](#evaluation-protocol).
+
+---
 
 ## Dataset
 
@@ -244,7 +266,7 @@ Keep Delta TF-IDF for classification and LDA for descriptive analysis under this
 
 ## AI Analyst
 
-TweetScope combines classical NLP and an optional LLM interface without retraining models during interaction.
+Agentic NLP Intelligence combines classical NLP and an optional LLM interface without retraining models during interaction.
 
 | Tool | Purpose |
 |---|---|
@@ -327,7 +349,9 @@ Groq unit tests use simulated API responses; passing them does not establish liv
 
 ## Project team
 
-Université de Lorraine — collaborative NLP project.
+Université de Lorraine — collaborative NLP project, originally developed as TweetScope.
+
+This repository is a portfolio fork of the [original project](https://github.com/merouane-meddad/tp_sa). The models, experiments and reported results originate from the collaborative work credited below.
 
 **Kerrian Gresnel · Chaima Kacem · Merouane Meddad · Hugo Morlet · Rayan Slimani**
 
@@ -335,7 +359,7 @@ Université de Lorraine — collaborative NLP project.
 
 <div align="center">
 
-**TweetScope. — Beyond sentiment prediction.**
+**Agentic NLP Intelligence — Beyond sentiment prediction.**
 
 *Context matters. Evidence matters. Explainability matters.*
 
